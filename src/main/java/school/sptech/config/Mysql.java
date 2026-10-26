@@ -7,10 +7,17 @@ import java.sql.SQLException;
 public class Mysql {
 
     public static Connection getConnection() throws SQLException {
+        String host = System.getenv().getOrDefault("DB_HOST", "localhost");
+        String port = System.getenv().getOrDefault("DB_PORT", "3306");
+        String db   = System.getenv().getOrDefault("DB_NAME", "cryptosight");
+        String user = System.getenv().getOrDefault("DB_USER", "root");
+        String password = System.getenv().getOrDefault("DB_PASSWORD", "root");
+
+        String url = "jdbc:mysql://" + host + ":" + port + "/" + db;
         return DriverManager.getConnection(
-                Config.get("DB_URL"),
-                Config.get("DB_USER"),
-                Config.get("DB_PASSWORD")
+                url,
+                user,
+                password
         );
     }
 }
