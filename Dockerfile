@@ -1,12 +1,7 @@
-FROM maven:3.9-eclipse-temurin-21
+FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-COPY pom.xml .
-COPY src ./src
+COPY target/java-jira-integration-1.0-SNAPSHOT-jar-with-dependencies.jar app.jar
 
-RUN mvn clean package dependency:copy-dependencies -DskipTests
-
-CMD ["java", "-cp", "target/classes:target/dependency/*", "school.sptech.Main"]
-
-# docker run --rm --env-file .env cryptosight-jar-mvn:1.0
+CMD ["java", "-jar", "app.jar"]
