@@ -173,7 +173,7 @@ public class Main {
             System.out.println("Chamado " + chaveChamado + " aberto: " + alerta.getResumo());
 
             banco.salvarAlerta(componente.getIdMc(), alerta.getResumo(), alerta.getSeveridade(),
-                    valor, registro.getTimestamp());
+                    valor, registro.getTimestamp(), chaveChamado);
             alertasCriados++;
 
         } catch (Exception e) {

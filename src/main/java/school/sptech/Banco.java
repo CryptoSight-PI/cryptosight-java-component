@@ -146,9 +146,9 @@ public class Banco implements AutoCloseable {
         return null;
     }
 
-    public void salvarAlerta(int idMc, String descricao, String severidade, double valor, String timestamp) {
-        String sql = "INSERT INTO alerta (id_mc, descricao, severidade, valor_detectado, data_hora_detectado, status) "
-                + "VALUES (?, ?, ?, ?, ?, 'a resolver')";
+    public void salvarAlerta(int idMc, String descricao, String severidade, double valor, String timestamp, String chaveJira) {
+        String sql = "INSERT INTO alerta (id_mc, descricao, severidade, valor_detectado, data_hora_detectado, status, chave_jira) "
+                + "VALUES (?, ?, ?, ?, ?, 'a resolver', ?)";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idMc);
@@ -156,6 +156,7 @@ public class Banco implements AutoCloseable {
             stmt.setString(3, severidade);
             stmt.setDouble(4, valor);
             stmt.setString(5, timestamp);
+            stmt.setString(6, chaveJira);
             stmt.executeUpdate();
         } catch (SQLException e) {
             System.err.println("Erro ao salvar alerta: " + e.getMessage());
