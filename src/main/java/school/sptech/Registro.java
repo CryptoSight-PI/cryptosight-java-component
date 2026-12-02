@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 // snakeCase ele pega o "cpuPercent" lê a chave "cpu_percent" do JSON
 // o jackson preenche os campos privados direto, por isso não coloquei de setters
@@ -55,6 +58,23 @@ public class Registro {
     public String getTimestamp() {
 
         return timestamp;
+    }
+
+    public LocalDateTime getTimestampFormatado() {
+        if (timestamp == null || timestamp.isBlank()) {
+            return null;
+        }
+
+        try {
+            long timestampMillis = Long.parseLong(timestamp);
+
+            return Instant.ofEpochMilli(timestampMillis)
+                    .atZone(ZoneId.of("America/Sao_Paulo"))
+                    .toLocalDateTime();
+
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
 

@@ -167,6 +167,7 @@ public class Main {
             }
         } catch (Exception e) {
             System.err.printf("Erro ao processar o arquivo %s: %s%n", chave, e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -205,8 +206,8 @@ public class Main {
     // Abre o chamado no Jira e registra o alerta no banco -YasminEloitaNascimento
     private static void abrirChamado(Registro registro, MaquinaMonitorada maquina,
                                      ComponenteMonitorado componente, double valor, boolean acimaDoMaximo) {
-
-        boolean jaExiste = banco.alertaJaExiste(componente.getIdMc(), registro.getTimestamp());
+        LocalDateTime timestamp = registro.getTimestampFormatado();
+        boolean jaExiste = banco.alertaJaExiste(componente.getIdMc(), timestamp);
         System.out.println("Verificando se alerta já existe para ID_MC " + componente.getIdMc() + " no timestamp " + registro.getTimestamp() + " -> Resultado: " + jaExiste);
 
         if (jaExiste) {
@@ -218,10 +219,10 @@ public class Main {
 
 
         // Salva ligado ao principal e NÃO abre outro chamado no Jira. -YasminEloitaNascimento
-        Integer idPrincipal = banco.buscarAlertaPrincipalAberto(componente.getIdMc(), registro.getTimestamp());
+        Integer idPrincipal = banco.buscarAlertaPrincipalAberto(componente.getIdMc(), timestamp);
         if (idPrincipal != null) {
             banco.salvarAlerta(componente.getIdMc(), alerta.getResumo(), alerta.getSeveridade(),
-                    valor, registro.getTimestamp(), null, idPrincipal);
+                    valor, timestamp, null, idPrincipal);
             reincidentesRegistrados++;
             System.out.println("Alerta reincidente ligado ao alerta principal " + idPrincipal + ": " + alerta.getResumo());
             return;
@@ -244,7 +245,7 @@ public class Main {
             System.out.println("Chamado " + chaveChamado + " aberto: " + alerta.getResumo());
 
             banco.salvarAlerta(componente.getIdMc(), alerta.getResumo(), alerta.getSeveridade(),
-                    valor, registro.getTimestamp(), chaveChamado, null);
+                    valor, timestamp, chaveChamado, null);
             alertasCriados++;
 
         } catch (Exception e) {

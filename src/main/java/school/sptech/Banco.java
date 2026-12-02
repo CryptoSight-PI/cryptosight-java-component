@@ -102,13 +102,13 @@ public class Banco implements AutoCloseable {
         }
     }
 
-    public boolean alertaJaExiste(int idMc, String timestamp) {
+    public boolean alertaJaExiste(int idMc, LocalDateTime timestamp) {
 
         String sql = "SELECT 1 FROM alerta WHERE id_mc = ? AND data_hora_detectado = ? LIMIT 1";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idMc);
-            stmt.setString(2, timestamp);
+            stmt.setTimestamp(2, Timestamp.valueOf(timestamp));
 
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next();
@@ -118,7 +118,6 @@ public class Banco implements AutoCloseable {
             return true;
         }
     }
-
     public void ignorarNestaExecucao(int idMc) {
     }
 
@@ -153,14 +152,15 @@ public class Banco implements AutoCloseable {
     // Se existir, o alerta novo é reincidente dele (o problema continua)
     // Se não existir (nunca teve ou já foi resolvido), devolve null e o alerta novo é um principal
     // -YasminEloitaNascimento
-    public Integer buscarAlertaPrincipalAberto(int idMc, String timestamp) {
+    public Integer buscarAlertaPrincipalAberto(int idMc, LocalDateTime timestamp) {
+
         String sql = "SELECT id FROM alerta "
                 + "WHERE id_mc = ? AND e_reincidente = 0 AND status = 'a resolver' AND data_hora_detectado <= ? "
                 + "ORDER BY data_hora_detectado DESC, id DESC LIMIT 1";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idMc);
-            stmt.setString(2, timestamp);
+            stmt.setTimestamp(2, Timestamp.valueOf(timestamp));
 
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next() ? rs.getInt("id") : null;
@@ -219,8 +219,9 @@ public class Banco implements AutoCloseable {
 
     // idAlertaPrincipal == null -> alerta principal |
     // diferente de null -> reincidente
-    public void salvarAlerta(int idMc, String descricao, String severidade, double valor, String timestamp,
-                             String chaveJira, Integer idAlertaPrincipal) {
+    public void salvarAlerta(int idMc, String descricao, String severidade, double valor,
+                             LocalDateTime timestamp, String chaveJira, Integer idAlertaPrincipal) {
+
         String sql = "INSERT INTO alerta (id_mc, descricao, severidade, valor_detectado, data_hora_detectado, status, "
                 + "chave_jira, e_reincidente, id_alerta_principal) "
                 + "VALUES (?, ?, ?, ?, ?, 'a resolver', ?, ?, ?)";
@@ -230,15 +231,18 @@ public class Banco implements AutoCloseable {
             stmt.setString(2, descricao);
             stmt.setString(3, severidade);
             stmt.setDouble(4, valor);
-            stmt.setString(5, timestamp);
+            stmt.setTimestamp(5, Timestamp.valueOf(timestamp));
             stmt.setString(6, chaveJira);
             stmt.setBoolean(7, idAlertaPrincipal != null);
+
             if (idAlertaPrincipal != null) {
                 stmt.setInt(8, idAlertaPrincipal);
             } else {
                 stmt.setNull(8, java.sql.Types.INTEGER);
             }
+
             stmt.executeUpdate();
+
         } catch (SQLException e) {
             System.err.println("Erro ao salvar alerta: " + e.getMessage());
         }
