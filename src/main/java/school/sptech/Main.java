@@ -10,11 +10,17 @@ import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class Main {
 
@@ -25,6 +31,8 @@ public class Main {
     private static String tipoChamado;
     private static int arquivosLidos = 0;
     private static int alertasCriados = 0;
+    private static int reincidentesRegistrados = 0;
+    private static int resolvidosSincronizados = 0;
 
     // fluxo -YasminEloitaNascimento
     // lê o .env
@@ -34,27 +42,51 @@ public class Main {
     // compara com os limites que o usuário configurou
     // abre chamado no Jira e salva o alerta
 
+    private static String bucket;
+    private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+
+    // sobe o servidor do relatório e lê a ETL a cada 1 minuto. -YasminEloitaNascimento
+    // scheduleWithFixedDelay espera o ciclo terminar e só depois conta 1 minuto, então dois ciclos nunca rodam juntos.
     public static void main(String[] args) {
-
-
-        String bucket = Config.get("S3_BUCKET_NAME");
+        bucket = Config.get("S3_BUCKET_NAME");
         projetoJira = Config.get("JIRA_PROJECT_KEY");
         tipoChamado = Config.get("JIRA_ISSUE_TYPE");
-        ZoneId fuso = ZoneId.of("America/Sao_Paulo");
 
         if (bucket == null || projetoJira == null) {
             System.err.println("Faltou S3_BUCKET_NAME ou JIRA_PROJECT_KEY no .env");
             return;
         }
 
-        // monta o caminho que representa o dia de atual -YasminELoitaNascimento
-        String diaDeHoje = LocalDate.now(fuso).format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
-        System.out.println("Buscando dados de todas as empresas para a data: " + diaDeHoje);
+        try {
+            RelatorioServer.iniciar();
+        } catch (IOException e) {
+            System.err.println("Não foi possível subir o servidor de relatórios: " + e.getMessage());
+        }
 
+        ScheduledExecutorService agendador = Executors.newSingleThreadScheduledExecutor();
+        agendador.scheduleWithFixedDelay(Main::executarCiclo, 0, 1, TimeUnit.MINUTES);
+        System.out.println("Robô de alertas ligado: lendo a ETL a cada 1 minuto.");
+    }
+
+    // Um ciclo = ler os arquivos de hoje no S3 e abrir chamados/alertas novos.
+    private static void executarCiclo() {
+        arquivosLidos = 0;
+        alertasCriados = 0;
+        reincidentesRegistrados = 0;
+        resolvidosSincronizados = 0;
+
+        // monta o caminho que representa o dia de atual -YasminELoitaNascimento
+        String diaDeHoje = LocalDate.now(FUSO).format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
+        System.out.println("Buscando dados de todas as empresas para a data: " + diaDeHoje);
 
         try (S3Client s3 = S3Provider.criarClient(); Banco conexao = new Banco()) {
             banco = conexao;
 
+            //  confere no Jira quais chamados já foram resolvidos
+            // (antes da ETL, para a regra de reincidente já enxergar o que foi resolvido)
+            sincronizarResolvidos();
+
+            // lê a ETL
 
             for (Integer idEmpresa : banco.listarIdsEmpresas()) {
                 String prefixo = idEmpresa + "/" + diaDeHoje + "/";
@@ -81,9 +113,37 @@ public class Main {
         }
 
         System.out.println("Fim do processamento. Arquivos lidos: " + arquivosLidos
-                + " | Alertas criados: " + alertasCriados);
+                + " | Alertas criados: " + alertasCriados
+                + " | Reincidentes registrados: " + reincidentesRegistrados
+                + " | Resolvidos pelo Jira: " + resolvidosSincronizados);
     }
 
+
+    // Consulta o Jira dos alertas ainda abertos
+    // se o chamado foi resolvido lá marca como resolvido no banco
+
+    private static void sincronizarResolvidos() {
+        for (Integer idEmpresa : banco.listarIdsEmpresas()) {
+            Jira jira = banco.buscarJira(idEmpresa);
+            if (jira == null) {
+                continue;
+            }
+
+            for (Banco.AlertaAberto aberto : banco.listarAbertosComChamado(idEmpresa)) {
+                try {
+                    Optional<LocalDateTime> resolvidoEm = jira.buscarResolucao(aberto.chaveJira());
+
+                    if (resolvidoEm.isPresent()) {
+                        banco.marcarResolvido(aberto.id(), resolvidoEm.get());
+                        resolvidosSincronizados++;
+                        System.out.println("Chamado " + aberto.chaveJira() + " resolvido no Jira -> alerta " + aberto.id() + " marcado como resolvido");
+                    }
+                } catch (Exception e) {
+                    System.err.println("Não consegui consultar o chamado " + aberto.chaveJira() + ": " + e.getMessage());
+                }
+            }
+        }
+    }
 
     private static void processarArquivo(S3Client s3, String bucket, String chave, Integer idEmpresaDaPasta) {
         GetObjectRequest pedido = GetObjectRequest.builder()
@@ -154,14 +214,25 @@ public class Main {
             return;
         }
 
+        Alerta alerta = new Alerta(registro, maquina, componente, valor, acimaDoMaximo);
+
+
+        // Salva ligado ao principal e NÃO abre outro chamado no Jira. -YasminEloitaNascimento
+        Integer idPrincipal = banco.buscarAlertaPrincipalAberto(componente.getIdMc(), registro.getTimestamp());
+        if (idPrincipal != null) {
+            banco.salvarAlerta(componente.getIdMc(), alerta.getResumo(), alerta.getSeveridade(),
+                    valor, registro.getTimestamp(), null, idPrincipal);
+            reincidentesRegistrados++;
+            System.out.println("Alerta reincidente ligado ao alerta principal " + idPrincipal + ": " + alerta.getResumo());
+            return;
+        }
+
         Jira jira = banco.buscarJira(registro.getIdEmpresa());
         if (jira == null) {
             System.out.println("Empresa sem configuração do Jira cadastrada.");
             banco.ignorarNestaExecucao(componente.getIdMc());
             return;
         }
-
-        Alerta alerta = new Alerta(registro, maquina, componente, valor, acimaDoMaximo);
 
         try {
             String chaveChamado = jira.createIssue(
@@ -173,7 +244,7 @@ public class Main {
             System.out.println("Chamado " + chaveChamado + " aberto: " + alerta.getResumo());
 
             banco.salvarAlerta(componente.getIdMc(), alerta.getResumo(), alerta.getSeveridade(),
-                    valor, registro.getTimestamp(), chaveChamado);
+                    valor, registro.getTimestamp(), chaveChamado, null);
             alertasCriados++;
 
         } catch (Exception e) {

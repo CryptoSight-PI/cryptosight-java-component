@@ -1,0 +1,97 @@
+Buscando dados de todas as empresas para a data: 2026/11/27
+Lendo arquivo: 2/2026/11/27/treated-data_20261127T221350997436Z.json
+Máquina encontrada com 4 componentes.
+Máquina encontrada: Asic-crypto | Componentes monitorados: 4
+Componente: CPU | Valor lido: 6.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 10 no timestamp 2026-11-27 22:12:23.555177+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: RAM | Valor lido: 61.8 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 11 no timestamp 2026-11-27 22:12:23.555177+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Disco | Valor lido: 812.57 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 12 no timestamp 2026-11-27 22:12:23.555177+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Swap | Valor lido: 0.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? false
+Máquina encontrada com 4 componentes.
+Máquina encontrada: Asic-crypto | Componentes monitorados: 4
+Componente: CPU | Valor lido: 2.6 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 10 no timestamp 2026-11-27 22:12:33.558314+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: RAM | Valor lido: 61.7 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 11 no timestamp 2026-11-27 22:12:33.558314+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Disco | Valor lido: 812.58 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 12 no timestamp 2026-11-27 22:12:33.558314+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Swap | Valor lido: 0.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? false
+Máquina encontrada com 4 componentes.
+Máquina encontrada: Asic-crypto | Componentes monitorados: 4
+Componente: CPU | Valor lido: 7.1 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 10 no timestamp 2026-11-27 22:12:43.561551+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: RAM | Valor lido: 61.5 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 11 no timestamp 2026-11-27 22:12:43.561551+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Disco | Valor lido: 812.58 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 12 no timestamp 2026-11-27 22:12:43.561551+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Swap | Valor lido: 0.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? false
+Máquina encontrada com 4 componentes.
+Máquina encontrada: Asic-crypto | Componentes monitorados: 4
+Componente: CPU | Valor lido: 3.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 10 no timestamp 2026-11-27 22:12:53.564708+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: RAM | Valor lido: 62.2 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 11 no timestamp 2026-11-27 22:12:53.564708+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Disco | Valor lido: 812.58 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 12 no timestamp 2026-11-27 22:12:53.564708+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Swap | Valor lido: 0.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? false
+Máquina encontrada com 4 componentes.
+Máquina encontrada: Asic-crypto | Componentes monitorados: 4
+Componente: CPU | Valor lido: 1.4 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 10 no timestamp 2026-11-27 22:13:03.568195+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: RAM | Valor lido: 62.1 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 11 no timestamp 2026-11-27 22:13:03.568195+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Disco | Valor lido: 812.58 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 12 no timestamp 2026-11-27 22:13:03.568195+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Swap | Valor lido: 0.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? false
+Máquina encontrada com 4 componentes.
+Máquina encontrada: Asic-crypto | Componentes monitorados: 4
+Componente: CPU | Valor lido: 0.9 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? false
+Componente: RAM | Valor lido: 61.6 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 11 no timestamp 2026-11-27 22:13:13.572182+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Disco | Valor lido: 812.58 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? true
+Verificando se alerta já existe para ID_MC 12 no timestamp 2026-11-27 22:13:13.572182+00:00 -> Resultado: true
+Alerta ignorado pois ja foi registrado
+Componente: Swap | Valor lido: 0.0 | Min: 0.0 | Max: 1.0
+-> Abaixo do min? false | Acima do max? false
+Fim do processamento. Arquivos lidos: 1 | Alertas criados: 0
